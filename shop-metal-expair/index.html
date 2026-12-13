@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop Métal Expair</title>
+<meta name="claude:search" content="Application mobile pour le shop: punch in et punch out avec totaux du jour et de la semaine, tâches par priorité avec rappels, relances de clients et soumissions, liste de matériel à commander, notes de job avec photos et checklist du salon. Interface bleue avec gros boutons et barre d'onglets en bas, style application de pointage et liste de tâches.">
+<meta name="theme-color" content="#0b4f9e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shop ME">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#081631);--card:light-dark(#f2f6fb,#0f2348);--line:light-dark(#d9e3ef,#1f3766);
+--ink:light-dark(#0e1a2b,#eef3fb);--mut:light-dark(#566578,#9fb0c9);
+--blue:#0b4f9e;--blue2:light-dark(#0b4f9e,#3aa9ee);--sky:#1d9be2;--navy:#14236b;
+--red:light-dark(#c62828,#ff6b6b);--ok:light-dark(#1d7a46,#53d18c);--warn:light-dark(#a15c00,#ffb547)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+header{background:linear-gradient(180deg,#1d9be2,#0b4f9e 70%,#0a3a86);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 14px}
+.hd{display:flex;align-items:center;gap:12px;max-width:720px;margin:0 auto}
+.logo{background:#fff;border-radius:10px;padding:5px 8px;height:42px;display:flex;align-items:center}
+.logo img{height:30px;display:block}
+.hd h1{font-size:15px;font-weight:600;margin:0;opacity:.9;line-height:1.2}
+.hd h1 b{display:block;font-size:21px;font-weight:800;opacity:1;text-transform:capitalize}
+main{max-width:720px;margin:0 auto;padding:16px 16px calc(110px + env(safe-area-inset-bottom))}
+section[hidden]{display:none}
+h2{font-size:22px;margin:22px 0 10px;line-height:1.15}
+h2:first-child{margin-top:4px}
+h3{font-size:16px;margin:18px 0 8px;color:var(--mut);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.punch{background:linear-gradient(160deg,#0b4f9e,#14236b);color:#fff;border:0;border-radius:20px;padding:18px}
+.punch .clock{font-size:46px;font-weight:800;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}
+.punch .sub{opacity:.85;font-size:15px;margin-top:6px}
+.punch .row{display:flex;gap:10px;margin-top:16px}
+.big{flex:1;min-height:64px;border:0;border-radius:16px;font-size:20px;font-weight:800;background:#fff;color:#0b4f9e}
+.big.out{background:#ff5a4e;color:#fff}
+.punch .tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.punch .tot div{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:13px}
+.punch .tot b{display:block;font-size:22px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:56px}
+.item .tx{flex:1;cursor:pointer}
+.item .t{font-weight:600;overflow-wrap:anywhere}
+.item .m{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 10px}
+.item.done .t{text-decoration:line-through;color:var(--mut)}
+.chk{width:30px;height:30px;flex:none;border-radius:50%;border:2.5px solid var(--blue2);background:transparent;display:grid;place-items:center;padding:0}
+.chk.on{background:var(--blue2)}
+.chk.on::after{content:"";width:9px;height:15px;border:solid var(--bg);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.pr{width:6px;align-self:stretch;border-radius:4px;flex:none}
+.p1{background:var(--red)}.p2{background:var(--sky)}.p3{background:var(--line)}
+.late{color:var(--red);font-weight:600}.soon{color:var(--warn);font-weight:600}
+.tag{background:var(--line);border-radius:20px;padding:0 8px;font-size:12px;color:var(--ink)}
+.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 14px;font-weight:600}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.dan{color:var(--red)}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:14px}
+.ic{width:44px;height:44px;flex:none;border-radius:12px;border:0;background:transparent;font-size:20px;color:var(--blue2);display:grid;place-items:center}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px;overflow-x:auto}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;min-height:40px;font-weight:600;font-size:14px;white-space:nowrap;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.empty{color:var(--mut);text-align:center;padding:18px 8px;border:1.5px dashed var(--line);border-radius:14px}
+.week{display:grid;gap:6px}
+.wd{display:grid;grid-template-columns:4.4em minmax(0,1fr) 4.2em;align-items:center;gap:8px;font-size:14px}
+.wd b{white-space:nowrap}
+.wd .tr{height:22px;background:var(--card);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.wd .fl{height:100%;background:linear-gradient(90deg,#1d9be2,#0b4f9e)}
+.wd.today b{color:var(--blue2)}
+.wd span:last-child{text-align:end;font-variant-numeric:tabular-nums;font-weight:600}
+.kpi{display:flex;justify-content:space-between;align-items:end;margin:6px 0 14px}
+.kpi b{font-size:34px;line-height:1}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;justify-content:center;font-size:11.5px;font-weight:600;color:var(--mut);border-radius:12px}
+nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--blue2);background:var(--card)}
+.nb{position:relative}.nb i{position:absolute;top:2px;right:calc(50% - 20px);background:var(--red);color:#fff;font-style:normal;font-size:11px;border-radius:9px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center}
+.fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(78px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:20px;border:0;background:var(--blue);color:#fff;font-size:34px;line-height:1;box-shadow:0 6px 18px rgba(11,79,158,.4);z-index:6}
+.ov{position:fixed;inset:0;background:rgba(5,15,35,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.sheet{background:var(--bg);width:100%;max-width:720px;border-radius:22px 22px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet .grip{width:44px;height:5px;background:var(--line);border-radius:3px;margin:4px auto 8px}
+.sheet h2{margin:6px 0 12px}
+.fld{display:block;margin-bottom:12px}
+.fld>span{display:block;font-size:14px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;min-height:48px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.fld textarea{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opts button{flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600;white-space:nowrap;padding:0 10px}
+.opts button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.acts{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}.acts .btn{flex:1}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:#14236b;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:30;max-width:92vw;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.toast[hidden]{display:none}.toast button{background:transparent;border:0;color:#7cc8ff;font-weight:700;min-height:40px}
+.alert{background:light-dark(#fff3f2,#3a1620);border:1.5px solid var(--red);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.alert b{color:var(--red)}
+.note{font-size:13px;color:var(--mut);margin:10px 2px}
+.ph{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ph img{width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.ph .x{position:relative}.ph .x button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;padding:0}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.menu button{background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:86px;text-align:start;padding:12px 14px;font-weight:700;font-size:16px}
+.menu button small{display:block;font-weight:500;font-size:13px;color:var(--mut)}
+.prog{height:10px;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:4px 0 12px}.prog div{height:100%;background:var(--ok)}
+pre{white-space:pre-wrap;background:var(--card);border-radius:12px;padding:12px;font-size:13px;max-height:220px;overflow:auto}
+.big-img{max-width:100%;border-radius:12px;display:block;margin:0 auto}
+a{color:var(--blue2)}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px)}}}
+</style>
+</head>
+<body>
+<header><div class="hd"><div class="logo"><img src="logo.jpg" alt="Métal Expair"></div><h1><b id="hdDay">Aujourd'hui</b><span id="hdDate"></span></h1></div></header>
+<main>
+<div id="alerts"></div>
+
+<section id="v-auj">
+  <div class="punch card" id="punchCard"></div>
+  <h2>À faire aujourd'hui</h2>
+  <ul class="list" id="todayList"></ul>
+</section>
+
+<section id="v-heures" hidden>
+  <div class="bar" style="justify-content:space-between">
+    <button class="ic" id="wkPrev" aria-label="Semaine précédente">‹</button>
+    <h2 id="wkTitle" style="margin:0;font-size:18px;text-align:center;flex:1">Semaine</h2>
+    <button class="ic" id="wkNext" aria-label="Semaine suivante">›</button>
+  </div>
+  <div class="kpi"><div><span class="note" style="margin:0">Heures payées de la semaine</span><br><b id="wkTot">0 h</b></div><div style="text-align:end" class="note" id="wkGoal"></div></div>
+  <div class="week" id="wkBars"></div>
+  <div class="acts" style="margin-top:14px">
+    <button class="btn" id="hAdd">+ Ajouter des heures</button>
+    <button class="btn" id="hExport">Exporter</button>
+  </div>
+  <h2>Entrées</h2>
+  <ul class="list" id="hList"></ul>
+</section>
+
+<section id="v-taches" hidden>
+  <div class="seg" id="tFilter"></div>
+  <ul class="list" id="tList"></ul>
+  <p class="note">Touchez une tâche pour la modifier. Ajoutez une heure de rappel pour recevoir une alerte.</p>
+</section>
+
+<section id="v-clients" hidden>
+  <div class="seg" id="cFilter"></div>
+  <ul class="list" id="cList"></ul>
+  <p class="note">Clients à rappeler et soumissions en attente. Le bouton « +3 j » repousse la relance de 3 jours.</p>
+</section>
+
+<section id="v-plus" hidden>
+  <div id="plusMenu"></div>
+  <div id="plusBody"></div>
+</section>
+</main>
+
+<button class="fab" id="fab" aria-label="Ajouter">+</button>
+
+<nav id="nav">
+  <button data-v="auj"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Aujourd'hui</button>
+  <button data-v="heures"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Heures</button>
+  <button data-v="taches" class="nb"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Tâches</button>
+  <button data-v="clients" class="nb"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"/></svg>Relances</button>
+  <button data-v="plus"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Plus</button>
+</nav>
+
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden><span id="toastTx"></span><button id="toastBtn">Annuler</button></div>
+<input type="file" id="fileIn" accept="image/*" capture="environment" hidden>
+<input type="file" id="impIn" accept=".json,application/json" hidden>
+
+<script>
+{
+/* ---------- utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const hm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const parseDay = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const today = () => ymd(new Date());
+const JOURS = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
+const fmtDay = s => { const d = parseDay(s); return d.toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', month: 'short' }); };
+const fmtH = ms => { const m = Math.round(ms / 60000); return Math.floor(m / 60) + ' h ' + pad(m % 60); };
+const decH = ms => (ms / 3600000).toFixed(2).replace('.', ',');
+const relDay = s => { if (!s) return ''; const t = today(); if (s === t) return "aujourd'hui"; if (s === ymd(addDays(new Date(), 1))) return 'demain'; if (s === ymd(addDays(new Date(), -1))) return 'hier'; return fmtDay(s); };
+
+/* ---------- stockage (sur le téléphone seulement) ---------- */
+const KEY = 'metal-expair-shop-v1';
+const SALON = ["Affiches 8½x11 imprimées (prix magasin)", "Affiches 4x6 imprimées (rabais salon)", "Vidéo thermopompes + code QR", "Aspirateurs de démo : Aspirtech 1500 SE, 3000", "Aspirateurs de démo : SuperVac 70, Cana-Vac 790, 490", "Kits de boyaux 40 pi et 50 pi", "Sacs et filtres de remplacement", "Cartes d'affaires", "Formulaires de soumission + crayons", "Terminal de paiement chargé", "Rallonges et multiprise", "Ruban, ciseaux, attaches", "Bannière / nappe Métal Expair", "Eau et collations"];
+const blank = () => ({ punches: [], tasks: [], clients: [], orders: [], notes: [], salon: SALON.map(t => ({ id: uid(), t, done: false })), settings: { weekStart: 0, goal: 40, notif: false } });
+let S, storageOK = true;
+try { S = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch (e) { S = blank(); storageOK = false; }
+S = Object.assign(blank(), S); S.settings = Object.assign(blank().settings, S.settings);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOK = false; } };
+
+// Photos dans IndexedDB
+let dbP = null;
+const db = () => dbP || (dbP = new Promise((ok, ko) => { try { const r = indexedDB.open('metal-expair-photos', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); } catch (e) { ko(e); } }));
+const pPut = (id, blob) => db().then(d => new Promise((ok, ko) => { const t = d.transaction('p', 'readwrite'); t.objectStore('p').put(blob, id); t.oncomplete = ok; t.onerror = () => ko(t.error); }));
+const pGet = id => db().then(d => new Promise(ok => { const r = d.transaction('p').objectStore('p').get(id); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); })).catch(() => null);
+const pDel = id => db().then(d => { d.transaction('p', 'readwrite').objectStore('p').delete(id); }).catch(() => {});
+const urls = {};
+const pUrl = async id => urls[id] || (urls[id] = await pGet(id).then(b => b ? URL.createObjectURL(b) : ''));
+
+/* ---------- toast + annuler ---------- */
+let undoSnap = null, toastT;
+const toast = (msg, undo) => {
+  $('#toastTx').textContent = msg; $('#toastBtn').hidden = !undo; undoSnap = undo ? JSON.stringify(S) : null;
+  $('#toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('#toast').hidden = true, 5000);
+};
+$('#toastBtn').onclick = () => { if (undoSnap) { S = JSON.parse(undoSnap); save(); render(); } $('#toast').hidden = true; };
+const removeFrom = (arr, id, label) => { toast(label + ' supprimé', true); S[arr] = S[arr].filter(x => x.id !== id); save(); closeSheet(); render(); };
+
+/* ---------- feuille de saisie générique ---------- */
+let sheetSave = null;
+const openSheet = (title, fields, vals, onSave, onDel, extraHtml) => {
+  vals = vals || {};
+  const f = fields.map(fd => {
+    const v = vals[fd.k] ?? fd.def ?? '';
+    if (fd.type === 'opts') return `<div class="fld"><span>${fd.label}</span><div class="opts" data-k="${fd.k}">${fd.opts.map(([val, lab]) => `<button type="button" data-val="${esc(val)}" aria-pressed="${String(v) === String(val)}">${lab}</button>`).join('')}</div></div>`;
+    if (fd.type === 'textarea') return `<label class="fld"><span>${fd.label}</span><textarea name="${fd.k}" placeholder="${esc(fd.ph || '')}">${esc(v)}</textarea></label>`;
+    if (fd.type === 'row') return `<div class="two">${fd.items.map(it => `<label class="fld"><span>${it.label}</span><input name="${it.k}" type="${it.type || 'text'}" value="${esc(vals[it.k] ?? it.def ?? '')}" ${it.type === 'number' ? 'inputmode="decimal" step="any"' : ''}></label>`).join('')}</div>`;
+    return `<label class="fld"><span>${fd.label}</span><input name="${fd.k}" type="${fd.type || 'text'}" value="${esc(v)}" placeholder="${esc(fd.ph || '')}" ${fd.list ? `list="dl-${fd.k}"` : ''} ${fd.type === 'number' ? 'inputmode="decimal" step="any"' : ''} ${fd.type === 'tel' ? 'inputmode="tel"' : ''}>${fd.list ? `<datalist id="dl-${fd.k}">${fd.list.map(o => `<option value="${esc(o)}">`).join('')}</datalist>` : ''}</label>`;
+  }).join('');
+  $('#sheet').innerHTML = `<div class="grip"></div><h2>${title}</h2><form id="sf">${f}${extraHtml || ''}<div class="acts">${onDel ? '<button type="button" class="btn dan" id="sDel">Supprimer</button>' : ''}<button type="button" class="btn" id="sCancel">Annuler</button><button class="btn pri">Enregistrer</button></div></form>`;
+  $('#ov').hidden = false;
+  $('#sheet').querySelectorAll('.opts').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  $('#sCancel').onclick = closeSheet;
+  if (onDel) $('#sDel').onclick = onDel;
+  sheetSave = onSave;
+  $('#sf').onsubmit = e => {
+    e.preventDefault();
+    const o = {}; new FormData(e.target).forEach((v, k) => o[k] = typeof v === 'string' ? v.trim() : v);
+    $('#sheet').querySelectorAll('.opts').forEach(g => { const b = g.querySelector('[aria-pressed=true]'); o[g.dataset.k] = b ? b.dataset.val : ''; });
+    if (sheetSave(o) !== false) { closeSheet(); save(); render(); }
+  };
+  const first = $('#sheet').querySelector('input[type=text]:not([value]),input[type=text][value=""],textarea');
+  if (first && !vals.id) setTimeout(() => first.focus(), 60);
+};
+const closeSheet = () => { $('#ov').hidden = true; $('#sheet').innerHTML = ''; };
+$('#ov').onclick = e => { if (e.target.id === 'ov') closeSheet(); };
+
+/* ---------- heures ---------- */
+const active = () => S.punches.find(p => !p.end);
+const dur = p => (p.end || Date.now()) - p.start;
+// Pauses : 15 min payées par tranche complète de 3 h de shift (5 h 45 = 15 min, 6 h = 30 min, 9 h = 45 min).
+// Pause non prise = ajoutée aux heures (6 h 45 sans pause = 7 h 15 payées). brk = minutes prises (vide = toutes prises).
+const MIN = 60000;
+const brkDue = p => Math.floor(dur(p) / (180 * MIN)) * 15;
+const brkTaken = p => p.brk == null || p.brk === '' ? brkDue(p) : Math.min(+p.brk, brkDue(p));
+const brkExtra = p => p.end ? (brkDue(p) - brkTaken(p)) * MIN : 0;
+const paid = p => dur(p) + brkExtra(p);
+const dayTotal = day => S.punches.filter(p => ymd(new Date(p.start)) === day).reduce((a, p) => a + paid(p), 0);
+const BRK_OPTS = due => [['', 'Toutes prises'], ...[...Array(due / 15 + 1)].map((_, i) => [String((due / 15 - i) * 15), i === due / 15 ? 'Aucune' : (due / 15 - i) * 15 + ' min']).slice(1)];
+const askBreak = p => {
+  const due = brkDue(p);
+  if (!due) return;
+  openSheet('Tes pauses', [{ k: 'brk', label: `Shift de ${fmtH(dur(p))} : ${due} min de pause payée. Combien en as-tu pris ?`, type: 'opts', opts: BRK_OPTS(due), def: '' }], { brk: p.brk ?? '' }, o => { p.brk = o.brk === '' ? null : +o.brk; toast('Heures payées : ' + fmtH(paid(p))); });
+};
+const weekStart = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return addDays(x, -((x.getDay() - S.settings.weekStart + 7) % 7)); };
+const weekTotal = ws => { let t = 0; for (let i = 0; i < 7; i++) t += dayTotal(ymd(addDays(ws, i))); return t; };
+let wkOff = 0;
+
+const punch = () => {
+  const a = active();
+  if (a) { a.end = Date.now(); a.brk = null; if (!brkDue(a)) toast('Punch out à ' + hm(new Date(a.end)) + ' · ' + fmtH(paid(a))); save(); render(); askBreak(a); return; }
+  else { S.punches.push({ id: uid(), start: Date.now(), end: null, note: '' }); toast('Punch in à ' + hm(new Date())); }
+  save(); render();
+};
+const editPunch = p => {
+  const isNew = !p; p = p || {};
+  const s = p.start ? new Date(p.start) : new Date(), e = p.end ? new Date(p.end) : null;
+  openSheet(isNew ? 'Ajouter des heures' : 'Modifier l\u2019entrée', [
+    { k: 'date', label: 'Date', type: 'date' },
+    { type: 'row', items: [{ k: 'from', label: 'Début', type: 'time' }, { k: 'to', label: 'Fin', type: 'time' }] },
+    { k: 'brk', label: 'Pauses prises (15 min payée par 3 h de shift)', type: 'opts', opts: [['', 'Toutes'], ['0', 'Aucune'], ['15', '15 min'], ['30', '30 min'], ['45', '45 min']], def: '' },
+    { k: 'note', label: 'Job / note (optionnel)', ph: 'ex. Installation thermopompe, client Tremblay' }
+  ], { id: p.id, date: ymd(s), from: isNew ? '08:00' : hm(s), to: e ? hm(e) : (isNew ? '16:00' : ''), note: p.note || '', brk: p.brk ?? '' }, o => {
+    if (!o.date || !o.from) return false;
+    const [h1, m1] = o.from.split(':').map(Number), base = parseDay(o.date);
+    const st = new Date(base); st.setHours(h1, m1, 0, 0);
+    let en = null;
+    if (o.to) { const [h2, m2] = o.to.split(':').map(Number); en = new Date(base); en.setHours(h2, m2, 0, 0); if (en <= st) en = addDays(en, 1); }
+    else if (!isNew && p.end) return false;
+    const brk = o.brk === '' ? null : +o.brk;
+    if (isNew) S.punches.push({ id: uid(), start: +st, end: en ? +en : Date.now(), note: o.note, brk });
+    else Object.assign(S.punches.find(x => x.id === p.id), { start: +st, end: en ? +en : null, note: o.note, brk });
+    S.punches.sort((a, b) => a.start - b.start);
+  }, isNew ? null : () => removeFrom('punches', p.id, 'Entrée'));
+};
+const csvHours = (from, to) => {
+  const rows = [['Date', 'Début', 'Fin', 'Durée shift', 'Pause due (min)', 'Pause prise (min)', 'Pause non prise (min)', 'Heures payées', 'Note']];
+  const ps = S.punches.filter(p => p.start >= +from && p.start < +to);
+  ps.forEach(p => rows.push([ymd(new Date(p.start)), hm(new Date(p.start)), p.end ? hm(new Date(p.end)) : 'en cours', decH(dur(p)), brkDue(p), brkTaken(p), brkExtra(p) / MIN, decH(paid(p)), p.note || '']));
+  rows.push(['', '', 'Total', decH(ps.reduce((a, p) => a + dur(p), 0)), '', '', ps.reduce((a, p) => a + brkExtra(p) / MIN, 0), decH(ps.reduce((a, p) => a + paid(p), 0)), '']);
+  return rows.map(r => r.map(c => /[;"\n]/.test(c) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(';')).join('\n');
+};
+const download = (name, text, type) => {
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); return true; } catch (e) { return false; }
+};
+const copy = async text => { try { await navigator.clipboard.writeText(text); toast('Copié'); } catch (e) { toast('Copie impossible : sélectionnez le texte'); } };
+const exportHours = () => {
+  const ws = addDays(weekStart(new Date()), wkOff * 7), we = addDays(ws, 7);
+  const mStart = new Date(ws.getFullYear(), ws.getMonth(), 1), mEnd = new Date(ws.getFullYear(), ws.getMonth() + 1, 1);
+  const weekCsv = csvHours(ws, we), monthCsv = csvHours(mStart, mEnd);
+  $('#sheet').innerHTML = `<div class="grip"></div><h2>Exporter les heures</h2>
+  <p class="note">Fichier CSV (s'ouvre dans Excel ou Sheets). Si le téléchargement ne marche pas, copiez le texte et collez-le dans un courriel.</p>
+  <h3>Semaine du ${fmtDay(ymd(ws))}</h3><div class="acts"><button class="btn pri" id="eW">Télécharger</button><button class="btn" id="cW">Copier</button></div>
+  <h3>Mois de ${ws.toLocaleDateString('fr-CA', { month: 'long', year: 'numeric' })}</h3><div class="acts"><button class="btn pri" id="eM">Télécharger</button><button class="btn" id="cM">Copier</button></div>
+  <h3>Aperçu (semaine)</h3><pre>${esc(weekCsv)}</pre><div class="acts"><button class="btn" id="sCancel">Fermer</button></div>`;
+  $('#ov').hidden = false;
+  $('#eW').onclick = () => download('heures-semaine-' + ymd(ws) + '.csv', weekCsv, 'text/csv') || copy(weekCsv);
+  $('#eM').onclick = () => download('heures-' + ymd(mStart).slice(0, 7) + '.csv', monthCsv, 'text/csv') || copy(monthCsv);
+  $('#cW').onclick = () => copy(weekCsv); $('#cM').onclick = () => copy(monthCsv);
+  $('#sCancel').onclick = closeSheet;
+};
+
+/* ---------- tâches + rappels ---------- */
+const CATS = ['Aspirateurs', 'Frigo / thermopompes', 'Shop', 'Salon', 'Admin'];
+const PRIO = [['1', 'Urgent'], ['2', 'Normal'], ['3', 'Plus tard']];
+const when = t => t.due && t.time ? +new Date(parseDay(t.due).setHours(...t.time.split(':').map(Number))) : null;
+const isLate = t => !t.done && t.due && (t.due < today() || (t.due === today() && when(t) && when(t) < Date.now()));
+let tFilter = 'open';
+const editTask = t => {
+  const isNew = !t; t = t || {};
+  openSheet(isNew ? 'Nouvelle tâche' : 'Modifier la tâche', [
+    { k: 't', label: 'Quoi faire', ph: 'ex. Commander moteur Cana-Vac' },
+    { k: 'prio', label: 'Priorité', type: 'opts', opts: PRIO, def: '2' },
+    { type: 'row', items: [{ k: 'due', label: 'Échéance', type: 'date' }, { k: 'time', label: 'Heure du rappel', type: 'time' }] },
+    { k: 'cat', label: 'Catégorie', list: CATS, ph: 'Aspirateurs, Frigo…' },
+    { k: 'notes', label: 'Détails', type: 'textarea' }
+  ], t, o => {
+    if (!o.t) return false;
+    if (o.time && !o.due) o.due = today();
+    if (isNew) S.tasks.push({ id: uid(), done: false, created: Date.now(), ...o, prio: +o.prio || 2 });
+    else { const x = S.tasks.find(x => x.id === t.id); if (x.due !== o.due || x.time !== o.time) x.notified = false; Object.assign(x, o, { prio: +o.prio || 2 }); }
+  }, isNew ? null : () => removeFrom('tasks', t.id, 'Tâche'),
+  isNew || !t.time ? '' : `<div class="acts" style="margin:0 0 12px"><button type="button" class="btn sm" id="sCal">Ajouter à mon agenda</button></div>`);
+  if (!isNew && t.time) $('#sCal').onclick = () => calSheet(t);
+};
+const sortTasks = a => a.sort((x, y) => (x.done - y.done) || (isLate(y) - isLate(x)) || (x.prio - y.prio) || ((x.due || '9') < (y.due || '9') ? -1 : (x.due || '9') > (y.due || '9') ? 1 : 0) || ((x.time || '') < (y.time || '') ? -1 : 1));
+const taskLi = t => `<li class="item${t.done ? ' done' : ''}"><span class="pr p${t.prio}"></span><button class="chk${t.done ? ' on' : ''}" data-tdone="${t.id}" aria-label="Terminée"></button><div class="tx" data-tedit="${t.id}"><div class="t">${esc(t.t)}</div><div class="m">${t.due ? `<span class="${isLate(t) ? 'late' : t.due === today() ? 'soon' : ''}">${relDay(t.due)}${t.time ? ' ' + t.time : ''}</span>` : ''}${t.time ? '<span>🔔</span>' : ''}${t.cat ? `<span class="tag">${esc(t.cat)}</span>` : ''}</div></div></li>`;
+
+// Agenda : .ics ou Google Agenda (rappels fiables même app fermée)
+const calSheet = t => {
+  const st = new Date(when(t)), en = new Date(+st + 30 * 60000);
+  const f = d => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00';
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Metal Expair//Shop//FR', 'BEGIN:VEVENT', 'UID:' + t.id + '@shop', 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(st), 'DTEND:' + f(en), 'SUMMARY:' + t.t.replace(/[,;\n]/g, ' '), 'DESCRIPTION:' + (t.notes || '').replace(/\n/g, '\\n').replace(/[,;]/g, ' '), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Rappel', 'TRIGGER:PT0S', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const g = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(t.t) + '&dates=' + f(st) + '/' + f(en) + '&ctz=America/Montreal&details=' + encodeURIComponent(t.notes || '');
+  $('#sheet').innerHTML = `<div class="grip"></div><h2>Ajouter à mon agenda</h2><p class="note">L'agenda du téléphone sonne même quand l'app est fermée. C'est le moyen le plus sûr pour un rappel important.</p>
+  <div class="acts" style="flex-direction:column"><button class="btn pri" id="cI">Agenda du téléphone (fichier .ics)</button><a class="btn" style="text-align:center;text-decoration:none;display:grid;place-items:center" href="${esc(g)}" target="_blank" rel="noopener">Google Agenda</a><button class="btn" id="sCancel">Fermer</button></div>`;
+  $('#ov').hidden = false;
+  $('#cI').onclick = () => { if (!download('rappel.ics', ics, 'text/calendar')) toast('Téléchargement bloqué ici : utilisez Google Agenda'); };
+  $('#sCancel').onclick = closeSheet;
+};
+
+// Notifications (seulement si l'app est ouverte ou en arrière-plan récent)
+const notify = async (title, body) => {
+  if (!S.settings.notif || !('Notification' in window) || Notification.permission !== 'granted') return;
+  try { const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (r) return r.showNotification(title, { body, icon: 'icon-192.png', tag: body }); new Notification(title, { body, icon: 'icon-192.png' }); } catch (e) {}
+};
+const checkDue = () => {
+  let ch = false;
+  S.tasks.forEach(t => { const w = when(t); if (!t.done && w && w <= Date.now() && !t.notified) { t.notified = true; ch = true; notify('Rappel – Shop', t.t); } });
+  if (ch) { save(); render(); }
+};
+
+/* ---------- relances clients ---------- */
+let cFilter = 'open';
+const editClient = c => {
+  const isNew = !c; c = c || {};
+  openSheet(isNew ? 'Nouvelle relance' : 'Modifier la relance', [
+    { k: 'name', label: 'Client', ph: 'Nom' },
+    { k: 'phone', label: 'Téléphone', type: 'tel', ph: '819-555-1234' },
+    { k: 'what', label: 'Pour quoi', ph: 'ex. Soumission Cana-Vac 790 + kit 40 pi', list: ['Soumission aspirateur central', 'Soumission thermopompe', 'Entretien / réparation', 'Rappel après installation', 'Contact du salon'] },
+    { type: 'row', items: [{ k: 'amount', label: 'Montant ($)', type: 'number' }, { k: 'next', label: 'Relancer le', type: 'date', def: ymd(addDays(new Date(), 3)) }] },
+    { k: 'notes', label: 'Notes', type: 'textarea' }
+  ], c, o => {
+    if (!o.name) return false;
+    if (isNew) S.clients.push({ id: uid(), done: false, created: Date.now(), ...o }); else Object.assign(S.clients.find(x => x.id === c.id), o);
+  }, isNew ? null : () => removeFrom('clients', c.id, 'Relance'));
+};
+const clientLi = c => {
+  const late = !c.done && c.next && c.next <= today();
+  const tel = (c.phone || '').replace(/[^\d+]/g, '');
+  return `<li class="item${c.done ? ' done' : ''}"><button class="chk${c.done ? ' on' : ''}" data-cdone="${c.id}" aria-label="Fait"></button><div class="tx" data-cedit="${c.id}"><div class="t">${esc(c.name)}</div><div class="m">${c.what ? `<span>${esc(c.what)}</span>` : ''}${c.amount ? `<span>${esc(Number(c.amount).toLocaleString('fr-CA'))} $</span>` : ''}${c.next && !c.done ? `<span class="${c.next < today() ? 'late' : late ? 'soon' : ''}">relancer ${relDay(c.next)}</span>` : ''}${c.phone ? `<span>${esc(c.phone)}</span>` : ''}</div></div>${!c.done ? `<button class="btn sm" data-cpush="${c.id}" aria-label="Repousser de 3 jours">+3 j</button>` : ''}${tel ? `<a class="ic" href="tel:${esc(tel)}" aria-label="Appeler">📞</a>` : ''}</li>`;
+};
+
+/* ---------- commandes de matériel ---------- */
+const editOrder = o0 => {
+  const isNew = !o0; o0 = o0 || {};
+  const sup = [...new Set(S.orders.map(o => o.where).filter(Boolean))];
+  openSheet(isNew ? 'Matériel à commander' : 'Modifier', [
+    { k: 'item', label: 'Article', ph: 'ex. Sacs TDSAC93N, réfrigérant R-410A' },
+    { type: 'row', items: [{ k: 'qty', label: 'Quantité', def: '1' }, { k: 'where', label: 'Fournisseur' }] },
+    { k: 'job', label: 'Pour quelle job (optionnel)' }
+  ], o0, o => {
+    if (!o.item) return false;
+    if (isNew) S.orders.push({ id: uid(), done: false, ...o }); else Object.assign(S.orders.find(x => x.id === o0.id), o);
+  }, isNew ? null : () => removeFrom('orders', o0.id, 'Article'));
+  const w = $('#sheet').querySelector('[name=where]'); if (w && sup.length) { w.setAttribute('list', 'dl-sup'); w.insertAdjacentHTML('afterend', `<datalist id="dl-sup">${sup.map(s => `<option value="${esc(s)}">`).join('')}</datalist>`); }
+};
+
+/* ---------- notes de job avec photos ---------- */
+let pendingPhotos = [];
+const resize = file => new Promise(ok => {
+  const img = new Image(); img.onload = () => {
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(b => { URL.revokeObjectURL(img.src); ok(b); }, 'image/jpeg', .8);
+  }; img.onerror = () => ok(file); img.src = URL.createObjectURL(file);
+});
+const drawPending = async () => {
+  const box = $('#phBox'); if (!box) return;
+  const parts = await Promise.all(pendingPhotos.map(async id => `<span class="x"><img src="${await pUrl(id)}" alt="Photo"><button type="button" data-rmph="${id}" aria-label="Retirer">✕</button></span>`));
+  box.innerHTML = parts.join('');
+};
+const editNote = n => {
+  const isNew = !n; n = n || {};
+  pendingPhotos = [...(n.photos || [])];
+  openSheet(isNew ? 'Note de job' : 'Modifier la note', [
+    { type: 'row', items: [{ k: 'date', label: 'Date', type: 'date', def: today() }, { k: 'client', label: 'Client / adresse' }] },
+    { k: 'text', label: 'Notes', type: 'textarea', ph: 'Mesures, pièces utilisées, travaux à faire…' }
+  ], n, o => {
+    if (!o.text && !o.client && !pendingPhotos.length) return false;
+    const gone = (n.photos || []).filter(p => !pendingPhotos.includes(p)); gone.forEach(pDel);
+    if (isNew) S.notes.unshift({ id: uid(), ...o, photos: pendingPhotos }); else Object.assign(S.notes.find(x => x.id === n.id), o, { photos: pendingPhotos });
+  }, isNew ? null : () => { toast('Note supprimée'); (n.photos || []).forEach(pDel); S.notes = S.notes.filter(x => x.id !== n.id); save(); closeSheet(); render(); },
+  `<div class="fld"><span>Photos</span><button type="button" class="btn" id="addPh">📷 Prendre / choisir une photo</button><div class="ph" id="phBox"></div></div>`);
+  $('#addPh').onclick = () => $('#fileIn').click();
+  $('#phBox').onclick = e => { const b = e.target.closest('[data-rmph]'); if (b) { pendingPhotos = pendingPhotos.filter(x => x !== b.dataset.rmph); drawPending(); } };
+  drawPending();
+};
+$('#fileIn').onchange = async e => {
+  for (const f of e.target.files) { const id = uid(); try { await pPut(id, await resize(f)); pendingPhotos.push(id); } catch (err) { toast('Photo non enregistrée sur cet appareil'); } }
+  e.target.value = ''; drawPending();
+};
+
+/* ---------- sauvegarde ---------- */
+const blobToData = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
+const exportAll = async () => {
+  const photos = {};
+  for (const n of S.notes) for (const id of n.photos || []) { const b = await pGet(id); if (b) photos[id] = await blobToData(b); }
+  const txt = JSON.stringify({ app: 'metal-expair-shop', v: 1, date: new Date().toISOString(), data: S, photos });
+  if (!download('sauvegarde-shop-' + today() + '.json', txt, 'application/json')) toast('Téléchargement bloqué ici');
+  else { S.settings.lastBackup = today(); save(); render(); }
+};
+$('#impIn').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse((await f.text()).replace(/^\ufeff/, ''));
+    if (j.app !== 'metal-expair-shop') throw 0;
+    for (const [id, d] of Object.entries(j.photos || {})) await pPut(id, await (await fetch(d)).blob()).catch(() => {});
+    S = Object.assign(blank(), j.data); save(); render(); toast('Sauvegarde restaurée');
+  } catch (err) { toast('Fichier non reconnu'); }
+};
+
+/* ---------- onglet Plus ---------- */
+let plus = '';
+const PLUS = [['commandes', 'À commander', 'Matériel et pièces'], ['notes', 'Notes de job', 'Mesures, photos'], ['salon', 'Checklist salon', 'Préparer le kiosque'], ['reglages', 'Réglages', 'Rappels, sauvegarde']];
+const renderPlus = () => {
+  $('#plusMenu').innerHTML = plus ? `<button class="btn sm" id="plusBack">‹ Plus</button>` : `<h2>Plus</h2><div class="menu">${PLUS.map(([k, t, s]) => `<button data-plus="${k}">${t}<small>${s}${k === 'commandes' && S.orders.filter(o => !o.done).length ? ' · ' + S.orders.filter(o => !o.done).length + ' à commander' : ''}${k === 'salon' ? ' · ' + S.salon.filter(x => x.done).length + '/' + S.salon.length : ''}</small></button>`).join('')}</div>`;
+  const b = $('#plusBody');
+  if (!plus) { b.innerHTML = ''; return; }
+  if (plus === 'commandes') {
+    const open = S.orders.filter(o => !o.done), done = S.orders.filter(o => o.done);
+    const groups = {}; open.forEach(o => (groups[o.where || 'Sans fournisseur'] ||= []).push(o));
+    const li = o => `<li class="item${o.done ? ' done' : ''}"><button class="chk${o.done ? ' on' : ''}" data-odone="${o.id}" aria-label="Commandé"></button><div class="tx" data-oedit="${o.id}"><div class="t">${esc(o.qty && o.qty !== '1' ? o.qty + ' × ' : '')}${esc(o.item)}</div><div class="m">${o.job ? `<span>${esc(o.job)}</span>` : ''}</div></div></li>`;
+    b.innerHTML = `<h2>À commander</h2>${open.length ? Object.entries(groups).map(([g, a]) => `<h3>${esc(g)}</h3><ul class="list">${a.map(li).join('')}</ul>`).join('') + `<div class="acts" style="margin-top:12px"><button class="btn" id="oCopy">Copier la liste (texto / courriel)</button></div>` : '<p class="empty">Rien à commander. Touchez + pour ajouter un article.</p>'}${done.length ? `<h3>Commandé</h3><ul class="list">${done.map(li).join('')}</ul><div class="acts" style="margin-top:10px"><button class="btn sm" id="oClear">Effacer les articles commandés</button></div>` : ''}`;
+    if ($('#oCopy')) $('#oCopy').onclick = () => copy(Object.entries(groups).map(([g, a]) => g + ' :\n' + a.map(o => '- ' + (o.qty || 1) + ' × ' + o.item).join('\n')).join('\n\n'));
+    if ($('#oClear')) $('#oClear').onclick = () => { toast('Articles commandés effacés', true); S.orders = S.orders.filter(o => !o.done); save(); render(); };
+  }
+  if (plus === 'notes') {
+    b.innerHTML = `<h2>Notes de job</h2>${S.notes.length ? '<ul class="list" id="nList">' + S.notes.map(n => `<li class="item"><div class="tx" data-nedit="${n.id}"><div class="t">${esc(n.client || 'Note')}</div><div class="m"><span>${relDay(n.date)}</span>${n.photos && n.photos.length ? `<span>📷 ${n.photos.length}</span>` : ''}</div><div style="font-size:14px;margin-top:2px;overflow-wrap:anywhere">${esc((n.text || '').slice(0, 140))}</div><div class="ph" data-nph="${n.id}"></div></div></li>`).join('') + '</ul>' : '<p class="empty">Aucune note. Touchez + pour noter des mesures ou prendre une photo de job.</p>'}<p class="note">Les photos restent sur ce téléphone. Faites une sauvegarde de temps en temps (Réglages).</p>`;
+    S.notes.forEach(async n => { const box = b.querySelector(`[data-nph="${n.id}"]`); if (!box || !n.photos) return; const im = await Promise.all(n.photos.slice(0, 4).map(pUrl)); box.innerHTML = im.filter(Boolean).map(u => `<img src="${u}" alt="Photo de job">`).join(''); });
+  }
+  if (plus === 'salon') {
+    const d = S.salon.filter(x => x.done).length;
+    b.innerHTML = `<h2>Checklist salon</h2><div class="note" style="margin:0">${d} sur ${S.salon.length} prêts</div><div class="prog"><div style="width:${S.salon.length ? d / S.salon.length * 100 : 0}%"></div></div><ul class="list">${S.salon.map(x => `<li class="item${x.done ? ' done' : ''}"><button class="chk${x.done ? ' on' : ''}" data-sdone="${x.id}" aria-label="Prêt"></button><div class="tx" data-sedit="${x.id}"><div class="t">${esc(x.t)}</div></div></li>`).join('')}</ul><div class="acts" style="margin-top:12px"><button class="btn sm" id="sReset">Tout décocher (prochain salon)</button></div><p class="note">Liste de départ suggérée : modifiez, supprimez ou ajoutez avec +.</p>`;
+    $('#sReset').onclick = () => { toast('Checklist remise à zéro', true); S.salon.forEach(x => x.done = false); save(); render(); };
+  }
+  if (plus === 'reglages') {
+    const nOK = 'Notification' in window, perm = nOK ? Notification.permission : 'non disponible';
+    b.innerHTML = `<h2>Réglages</h2>
+    <h3>Rappels</h3><div class="card"><p style="margin:0 0 10px">Notifications : <b>${S.settings.notif && perm === 'granted' ? 'activées' : perm === 'denied' ? 'bloquées par le téléphone' : nOK ? 'désactivées' : 'non disponibles ici'}</b></p>
+    ${nOK && perm !== 'denied' ? `<button class="btn ${S.settings.notif ? '' : 'pri'}" id="nTog">${S.settings.notif ? 'Désactiver' : 'Activer les notifications'}</button>` : ''}
+    <p class="note">Une web app ne peut pas sonner quand elle est complètement fermée. Les rappels en retard s'affichent en rouge à l'ouverture. Pour un rappel qui doit sonner à coup sûr, ouvrez la tâche et touchez « Ajouter à mon agenda ».${/iPhone|iPad/.test(navigator.userAgent) ? " Sur iPhone, les notifications marchent seulement si l'app est ajoutée à l'écran d'accueil (iOS 16.4 ou plus)." : ''}</p></div>
+    <h3>Heures</h3><div class="card"><div class="fld"><span>La semaine commence le</span><div class="opts" id="wsOpt"><button data-val="0" aria-pressed="${S.settings.weekStart === 0}">Dimanche</button><button data-val="1" aria-pressed="${S.settings.weekStart === 1}">Lundi</button></div></div>
+    <label class="fld" style="margin:0"><span>Objectif d'heures par semaine</span><input type="number" inputmode="decimal" id="goal" value="${esc(S.settings.goal)}"></label></div>
+    <h3>Sauvegarde</h3><div class="card"><p style="margin:0 0 10px">Tout est gardé seulement sur ce téléphone, rien n'est envoyé ailleurs. ${S.settings.lastBackup ? 'Dernière sauvegarde : ' + relDay(S.settings.lastBackup) + '.' : 'Aucune sauvegarde encore.'}</p>
+    <div class="acts"><button class="btn pri" id="bExp">Sauvegarder (fichier)</button><button class="btn" id="bImp">Restaurer</button></div>
+    ${storageOK ? '' : '<p class="late">Attention : ce navigateur ne garde pas les données. Installez l\u2019app sur l\u2019écran d\u2019accueil.</p>'}</div>
+    <h3>Installer sur le téléphone</h3><div class="card"><p style="margin:0"><b>iPhone</b> (Safari) : bouton Partager, puis « Sur l'écran d'accueil ».<br><b>Android</b> (Chrome) : menu ⋮, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</p></div>`;
+    if ($('#nTog')) $('#nTog').onclick = async () => {
+      if (S.settings.notif) { S.settings.notif = false; }
+      else { try { const p = await Notification.requestPermission(); S.settings.notif = p === 'granted'; if (p === 'granted') notify('Notifications activées', 'Vous recevrez les rappels de tâches.'); else toast('Permission refusée'); } catch (e) { toast('Non disponible ici'); } }
+      save(); render();
+    };
+    $('#wsOpt').onclick = e => { const x = e.target.closest('button'); if (!x) return; S.settings.weekStart = +x.dataset.val; save(); render(); };
+    $('#goal').onchange = e => { S.settings.goal = +e.target.value || 0; save(); };
+    $('#bExp').onclick = exportAll; $('#bImp').onclick = () => $('#impIn').click();
+  }
+};
+
+/* ---------- rendu ---------- */
+let view = 'auj';
+const VIEWS = ['auj', 'heures', 'taches', 'clients', 'plus'];
+const render = () => {
+  const now = new Date(), t = today();
+  $('#hdDay').textContent = now.toLocaleDateString('fr-CA', { weekday: 'long' });
+  $('#hdDate').textContent = now.toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
+  VIEWS.forEach(v => $('#v-' + v).hidden = v !== view);
+  document.querySelectorAll('#nav button').forEach(b => b.dataset.v === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  const lateT = S.tasks.filter(isLate).length, dueC = S.clients.filter(c => !c.done && c.next && c.next <= t).length;
+  const badge = (v, n) => { const b = document.querySelector(`#nav [data-v=${v}]`); let i = b.querySelector('i'); if (!n) { if (i) i.remove(); return; } if (!i) { i = document.createElement('i'); b.append(i); } i.textContent = n; };
+  badge('taches', lateT); badge('clients', dueC);
+  $('#fab').hidden = view === 'plus' && (!plus || plus === 'reglages');
+
+  // alertes
+  const al = [];
+  if (lateT) al.push(`<b>${lateT} tâche${lateT > 1 ? 's' : ''} en retard</b>`);
+  if (dueC) al.push(`<b>${dueC} client${dueC > 1 ? 's' : ''} à relancer</b>`);
+  const a = active(); if (a && now - a.start > 12 * 3600000) al.push(`<b>Punch ouvert depuis ${fmtH(now - a.start)}</b> : oublié de puncher out ?`);
+  $('#alerts').innerHTML = view === 'auj' && al.length ? `<div class="alert">${al.join('<br>')}</div>` : '';
+
+  if (view === 'auj') {
+    const ws = weekStart(now), wt = weekTotal(ws), dt = dayTotal(t);
+    $('#punchCard').innerHTML = `<div class="clock" id="clk">${a ? fmtH(now - a.start) : fmtH(dt)}</div><div class="sub">${a ? 'Au travail depuis ' + hm(new Date(a.start)) + (brkDue(a) ? ` · ${brkDue(a)} min de pause gagnées` : ` · 1re pause à ${hm(new Date(a.start + 180 * MIN))}`) : dt ? "Aujourd'hui" : 'Pas encore punché aujourd\u2019hui'}</div>
+    <div class="row"><button class="big ${a ? 'out' : ''}" id="pBtn">${a ? 'Punch out' : 'Punch in'}</button></div>
+    <div class="tot"><div>Aujourd'hui<b id="tDay">${fmtH(dt)}</b></div><div>Cette semaine<b id="tWk">${fmtH(wt)}</b></div></div>`;
+    $('#pBtn').onclick = punch;
+    const tasks = sortTasks(S.tasks.filter(x => !x.done && (x.due && x.due <= t || x.prio === 1)));
+    const cl = S.clients.filter(c => !c.done && c.next && c.next <= t);
+    const ord = S.orders.filter(o => !o.done).length;
+    $('#todayList').innerHTML = tasks.map(taskLi).join('') + cl.map(clientLi).join('') + (ord ? `<li class="item"><div class="tx" data-goplus="commandes"><div class="t">${ord} article${ord > 1 ? 's' : ''} à commander</div><div class="m"><span>Voir la liste</span></div></div></li>` : '') || '<li class="empty">Rien d\u2019urgent. Touchez + pour ajouter une tâche.</li>';
+  }
+  if (view === 'heures') {
+    const ws = addDays(weekStart(now), wkOff * 7), we = addDays(ws, 6);
+    $('#wkTitle').textContent = wkOff === 0 ? 'Cette semaine' : (wkOff === -1 ? 'Semaine passée' : 'Sem. du ' + fmtDay(ymd(ws)));
+    const days = [...Array(7)].map((_, i) => { const d = ymd(addDays(ws, i)); return [d, dayTotal(d)]; });
+    const tot = days.reduce((x, [, v]) => x + v, 0), max = Math.max(8 * 3600000, ...days.map(d => d[1]));
+    $('#wkTot').textContent = fmtH(tot);
+    $('#wkGoal').innerHTML = S.settings.goal ? `Objectif ${S.settings.goal} h<br>${tot >= S.settings.goal * 3600000 ? 'atteint' : 'reste ' + fmtH(S.settings.goal * 3600000 - tot)}` : '';
+    $('#wkBars').innerHTML = days.map(([d, v]) => `<div class="wd${d === t ? ' today' : ''}"><b>${JOURS[parseDay(d).getDay()]} ${parseDay(d).getDate()}</b><div class="tr"><div class="fl" style="width:${v / max * 100}%"></div></div><span>${v ? fmtH(v) : '–'}</span></div>`).join('');
+    const ents = S.punches.filter(p => p.start >= +ws && p.start < +addDays(we, 1)).sort((x, y) => y.start - x.start);
+    $('#hList').innerHTML = ents.map(p => `<li class="item"><div class="tx" data-pedit="${p.id}"><div class="t">${fmtDay(ymd(new Date(p.start)))} · ${hm(new Date(p.start))} – ${p.end ? hm(new Date(p.end)) : 'en cours'}</div><div class="m"><span><b>${fmtH(paid(p))} payées</b></span>${p.end && brkDue(p) ? `<span>shift ${fmtH(dur(p))} · pause ${brkDue(p)} min, prise ${brkTaken(p)}${brkExtra(p) ? ` → +${brkExtra(p) / MIN} min` : ''}</span>` : ''}${p.note ? `<span>${esc(p.note)}</span>` : ''}</div></div></li>`).join('') || '<li class="empty">Aucune heure cette semaine.</li>';
+  }
+  if (view === 'taches') {
+    const F = [['open', 'À faire'], ['late', 'En retard'], ['today', "Aujourd'hui"], ['done', 'Faites']];
+    $('#tFilter').innerHTML = F.map(([k, l]) => `<button data-tf="${k}" aria-pressed="${tFilter === k}">${l}</button>`).join('');
+    const list = S.tasks.filter(x => tFilter === 'done' ? x.done : !x.done && (tFilter === 'open' || (tFilter === 'late' ? isLate(x) : x.due && x.due <= t)));
+    $('#tList').innerHTML = sortTasks(list).map(taskLi).join('') || `<li class="empty">${tFilter === 'done' ? 'Aucune tâche terminée.' : 'Aucune tâche. Touchez + pour en ajouter une.'}</li>`;
+  }
+  if (view === 'clients') {
+    const F = [['open', 'À relancer'], ['done', 'Réglés']];
+    $('#cFilter').innerHTML = F.map(([k, l]) => `<button data-cf="${k}" aria-pressed="${cFilter === k}">${l}</button>`).join('');
+    const list = S.clients.filter(c => cFilter === 'done' ? c.done : !c.done).sort((x, y) => (x.next || '9') < (y.next || '9') ? -1 : 1);
+    $('#cList').innerHTML = list.map(clientLi).join('') || `<li class="empty">${cFilter === 'done' ? 'Rien ici.' : 'Aucun client à relancer. Touchez + pour ajouter une soumission ou un rappel client.'}</li>`;
+  }
+  if (view === 'plus') renderPlus();
+};
+
+/* ---------- clics ---------- */
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-v],[data-tdone],[data-tedit],[data-cdone],[data-cedit],[data-cpush],[data-pedit],[data-tf],[data-cf],[data-plus],[data-goplus],[data-odone],[data-oedit],[data-nedit],[data-sdone],[data-sedit],#plusBack');
+  if (!d) return; const s = d.dataset;
+  if (s.v) { go(s.v); return; }
+  if (d.id === 'plusBack') { plus = ''; location.hash = 'plus'; render(); return; }
+  if (s.plus || s.goplus) { plus = s.plus || s.goplus; view = 'plus'; location.hash = plus; render(); return; }
+  if (s.tdone) { const x = S.tasks.find(x => x.id === s.tdone); x.done = !x.done; x.doneAt = Date.now(); if (x.done) toast('Tâche terminée', false); }
+  if (s.tedit) return editTask(S.tasks.find(x => x.id === s.tedit));
+  if (s.cdone) { const x = S.clients.find(x => x.id === s.cdone); x.done = !x.done; }
+  if (s.cedit) return editClient(S.clients.find(x => x.id === s.cedit));
+  if (s.cpush) { const x = S.clients.find(x => x.id === s.cpush); x.next = ymd(addDays(parseDay(x.next && x.next > today() ? x.next : today()), 3)); toast('Relance le ' + fmtDay(x.next)); }
+  if (s.pedit) return editPunch(S.punches.find(x => x.id === s.pedit));
+  if (s.tf) tFilter = s.tf;
+  if (s.cf) cFilter = s.cf;
+  if (s.odone) { const x = S.orders.find(x => x.id === s.odone); x.done = !x.done; }
+  if (s.oedit) return editOrder(S.orders.find(x => x.id === s.oedit));
+  if (s.nedit) return editNote(S.notes.find(x => x.id === s.nedit));
+  if (s.sdone) { const x = S.salon.find(x => x.id === s.sdone); x.done = !x.done; }
+  if (s.sedit) { const x = S.salon.find(y => y.id === s.sedit); return openSheet('Élément de la checklist', [{ k: 't', label: 'Élément' }], x, o => { if (!o.t) return false; x.t = o.t; }, () => removeFrom('salon', x.id, 'Élément')); }
+  save(); render();
+});
+$('#fab').onclick = () => {
+  if (view === 'heures') return editPunch();
+  if (view === 'clients') return editClient();
+  if (view === 'plus' && plus === 'commandes') return editOrder();
+  if (view === 'plus' && plus === 'notes') return editNote();
+  if (view === 'plus' && plus === 'salon') return openSheet('Ajouter à la checklist', [{ k: 't', label: 'Élément' }], {}, o => { if (!o.t) return false; S.salon.push({ id: uid(), t: o.t, done: false }); });
+  if (view === 'auj') {
+    $('#sheet').innerHTML = `<div class="grip"></div><h2>Ajouter</h2><div class="menu"><button data-q="t">Tâche / rappel<small>À faire, avec heure</small></button><button data-q="c">Relance client<small>Soumission, rappel</small></button><button data-q="o">À commander<small>Matériel, pièces</small></button><button data-q="n">Note de job<small>Mesures, photo</small></button><button data-q="h">Heures oubliées<small>Saisie manuelle</small></button></div><div class="acts"><button class="btn" id="sCancel">Fermer</button></div>`;
+    $('#ov').hidden = false; $('#sCancel').onclick = closeSheet;
+    $('#sheet').querySelector('.menu').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; ({ t: () => editTask(), c: () => editClient(), o: () => editOrder(), n: () => editNote(), h: () => editPunch() })[b.dataset.q](); };
+    return;
+  }
+  editTask();
+};
+const go = v => { view = v; if (v !== 'plus') plus = ''; location.hash = v === 'auj' ? 'aujourdhui' : v; window.scrollTo(0, 0); render(); };
+const fromHash = () => { const h = location.hash.slice(1); if (PLUS.some(p => p[0] === h)) { view = 'plus'; plus = h; } else { view = h === 'aujourdhui' || !VIEWS.includes(h) ? 'auj' : h; if (view !== 'plus') plus = ''; } render(); };
+$('#wkPrev').onclick = () => { wkOff--; render(); };
+$('#wkNext').onclick = () => { if (wkOff < 0) wkOff++; render(); };
+$('#hAdd').onclick = () => editPunch();
+$('#hExport').onclick = exportHours;
+window.addEventListener('hashchange', fromHash);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#ov').hidden) closeSheet(); });
+
+// horloge en direct + rappels
+setInterval(() => {
+  const a = active();
+  if (view === 'auj' && a && $('#clk')) { $('#clk').textContent = fmtH(Date.now() - a.start); $('#tDay').textContent = fmtH(dayTotal(today())); $('#tWk').textContent = fmtH(weekTotal(weekStart(new Date()))); }
+  checkDue();
+}, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); checkDue(); } });
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+fromHash(); checkDue();
+}
+</script>
+</body>
+</html>
