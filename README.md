@@ -1,9 +1,12 @@
 # Mes apps
 
+Site : https://loikps22-spec.github.io/mes-apps/
+
+- shop : Shop Métal Expair
 - fitness-log : journal d'entraînement
 - mes-finances : finances personnelles
-- shop-metal-expair : app Shop Métal Expair
 - dopamine : Dopamine
 
-Copie du code des apps publiées sur claude.ai. Certaines fonctions (sauvegarde des données, etc.) ne marchent que sur claude.ai.
-Garder ce dépôt privé.
+Les données sont gardées sur chaque appareil (localStorage), pas dans ce dépôt.
+`shared/local-db.js` remplace la base de données de Claude pour les apps qui en utilisaient une.
+`import.html` sert à importer un fichier de données sur un appareil.

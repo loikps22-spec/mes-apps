@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Importer mes données</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:Canvas;color:CanvasText}
+main{max-width:520px;margin:0 auto;padding:28px 20px}
+h1{font-size:24px;margin:0 0 6px}
+p{margin:0 0 16px;opacity:.85}
+label.pick{display:block;padding:18px;border:2px dashed #8a8a8a;border-radius:12px;text-align:center;cursor:pointer;font-weight:600}
+input{display:none}
+button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;font:inherit;font-weight:600;background:#0b4f9e;color:#fff}
+button:disabled{opacity:.4}
+ul{padding-left:20px}
+#msg{margin-top:16px;font-weight:600}
+a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+<h1>Importer mes données</h1>
+<p>Choisis le fichier <b>donnees-mes-apps.json</b>. Tes données seront copiées dans les apps sur cet appareil seulement. Fais-le une fois sur chaque appareil que tu utilises.</p>
+<label class="pick" for="f" id="pickLbl">Choisir le fichier</label>
+<input type="file" id="f" accept=".json,application/json">
+<div id="sum"></div>
+<button id="go" disabled>Importer</button>
+<div id="msg"></div>
+<p style="margin-top:24px"><a href="./">← Retour à mes apps</a></p>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const NAMES = { fitness: 'Fitness Log', finances: 'Mes finances', dopamine: 'Dopamine' };
+let data = null;
+$('#f').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  $('#msg').textContent = ''; data = null; $('#go').disabled = true;
+  try {
+    const j = JSON.parse(await file.text());
+    if (j.format !== 'mes-apps-import' || !j.localStorage) throw 0;
+    data = j.localStorage;
+    const count = {};
+    Object.keys(data).forEach(k => { const app = k === 'dopa-v1' ? 'dopamine' : k.split(':')[1]; count[app] = (count[app] || 0) + 1; });
+    $('#pickLbl').textContent = file.name;
+    $('#sum').innerHTML = '<ul>' + Object.keys(count).map(a => '<li>' + (NAMES[a] || a) + '</li>').join('') + '</ul>';
+    $('#go').disabled = false;
+  } catch (err) { $('#msg').textContent = 'Ce fichier ne peut pas être importé.'; }
+};
+$('#go').onclick = () => {
+  if (!data) return;
+  if (!confirm('Remplacer les données de ces apps sur cet appareil par celles du fichier ?')) return;
+  try {
+    Object.keys(data).forEach(k => localStorage.setItem(k, JSON.stringify(data[k])));
+    $('#msg').textContent = 'C’est fait. Ouvre tes apps pour voir tes données.';
+    $('#go').disabled = true;
+  } catch (err) { $('#msg').textContent = 'L’import n’a pas fonctionné : ' + (err && err.message || err); }
+};
+</script>
+</body>
+</html>

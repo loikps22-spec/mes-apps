@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mes finances</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#146e46"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finances"><meta name="robots" content="noindex">
+<script src="../shared/local-db.js" data-app="finances"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -357,7 +359,7 @@ $('#photo').addEventListener('change',async e=>{
   const prompt=`Tu lis la photo d'un reçu de caisse (Canada, dollars canadiens). Réponds uniquement avec un objet JSON, sans autre texte:
 {"store": string, "date": "AAAA-MM-JJ" ou null, "total": nombre (montant total payé, taxes et pourboire inclus), "card_last4": "4 chiffres" ou null, "splits": [{"category": clé, "amount": nombre}]}
 Clés de catégorie permises: ${keys}.
-Utilise une seule ligne dans "splits" sauf si des articles appartiennent clairement à des catégories différentes; dans ce cas, répartis les taxes au prorata pour que la somme des "amount" égale exactement "total". Si tu ne peux pas lire le total, mets "total": null. Exemple: {"store":"Walmart","date":"2026-11-17","total":35.67,"card_last4":"7878","splits":[{"category":"epicerie","amount":35.67}]}`;
+Utilise une seule ligne dans "splits" sauf si des articles appartiennent clairement à des catégories différentes; dans ce cas, répartis les taxes au prorata pour que la somme des "amount" égale exactement "total". Si tu ne peux pas lire le total, mets "total": null. Exemple: {"store":"Walmart","date":"2026-11-17","total":35.67,"card_last4":"1234","splits":[{"category":"epicerie","amount":35.67}]}`;
   try{
     const r=await sample.json(prompt,{images:[file],modelTier:'default'});
     if(!F)return;F.reading=false;
