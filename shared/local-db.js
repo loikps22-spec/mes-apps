@@ -71,4 +71,28 @@
     }
   };
   window.claude = { local: true, use: function (name) { return Promise.resolve(name === 'db' ? db : name === 'downloads' ? downloads : null); } };
+
+  /* Bouton d'import dans l'app (nécessaire sur iPhone : l'icône de l'écran d'accueil
+     a son propre stockage, séparé de Safari). Affiché quand l'app est vide, ou avec ?import dans l'adresse. */
+  var hasData = function () { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(P) === 0) return true; } return false; };
+  function importBar() {
+    if (hasData() && !/[?&#]import/.test(location.href)) return;
+    var bar = document.createElement('div');
+    bar.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:99999;display:flex;gap:8px;align-items:center;padding:12px;border-radius:14px;background:#0b4f9e;color:#fff;font:600 15px/1.3 system-ui,-apple-system,sans-serif;box-shadow:0 6px 24px #0006');
+    bar.innerHTML = '<span style="flex:1">Importer mes données dans cette app</span>' +
+      '<label style="background:#fff;color:#0b4f9e;padding:9px 12px;border-radius:10px;cursor:pointer">Choisir le fichier<input type="file" accept=".json,application/json" style="display:none"></label>' +
+      '<button type="button" aria-label="Fermer" style="background:none;border:0;color:#fff;font-size:22px;padding:0 4px">×</button>';
+    bar.querySelector('button').onclick = function () { bar.remove(); };
+    bar.querySelector('input').onchange = function (e) {
+      var f = e.target.files[0]; if (!f) return;
+      f.text().then(function (t) {
+        var j = JSON.parse(t), src = (j && j.localStorage) || {}, n = 0;
+        Object.keys(src).forEach(function (k) { if (k.indexOf(P) === 0) { localStorage.setItem(k, JSON.stringify(src[k])); n++; } });
+        if (!n) { alert('Ce fichier ne contient pas de données pour cette app.'); return; }
+        alert('Import réussi (' + n + ' éléments).'); location.replace(location.pathname);
+      }).catch(function () { alert('Ce fichier ne peut pas être importé.'); });
+    };
+    document.body.appendChild(bar);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', importBar); else importBar();
 })();
